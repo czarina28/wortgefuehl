@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f3eb"><title>Wortgefühl · Ein Gefühl für Wörter</title><link rel="stylesheet" href="styles.css"></head>
+<body><div class="shell">
+<header class="topbar"><a class="brand" href="#" aria-label="Wortgefühl">wort<span>gefühl</span><span class="dot">.</span></a><span class="tagline">Ein Gefühl für Wörter.</span><button id="reset" class="link-button">Fortschritt löschen</button></header>
+<main><div class="intro"><div class="eyebrow">FÜNF SPIELE · EINE SPRACHE</div><h1>Wörter fühlen.<br><em>Wörter finden.</em></h1><p>Fünf kleine Spiele, die dein Gespür für deutsche Wörter auf die Probe stellen. Ohne Vokabelkarten. Einfach spielen.</p></div>
+<div class="overview"><span id="rounds">0 Runden gespielt</span><span id="score">0 Punkte</span></div>
+<nav class="game-list" aria-label="Spiele auswählen">
+<button class="game-choice active" data-game="hangman"><span class="number">01</span><span class="choice-name">Wortjagd</span><span class="choice-desc">Verborgene Buchstaben entdecken</span></button>
+<button class="game-choice" data-game="dictation"><span class="number">02</span><span class="choice-name">Hör genau</span><span class="choice-desc">Hören und richtig schreiben</span></button>
+<button class="game-choice" data-game="anagram"><span class="number">03</span><span class="choice-name">Buchstabensalat</span><span class="choice-desc">Die Buchstaben neu ordnen</span></button>
+<button class="game-choice" data-game="completion"><span class="number">04</span><span class="choice-name">Lückenwort</span><span class="choice-desc">Was fehlt hier?</span></button>
+<button class="game-choice" data-game="building"><span class="number">05</span><span class="choice-name">Buchstabenwerk</span><span class="choice-desc">Viele Wörter, wenige Buchstaben</span></button>
+</nav><section id="game-panel" class="game-panel" aria-live="polite">Wörter werden geladen …</section></main>
+<footer><span>Ein Wortgefühl-Prototyp.</span><span>Wortmaterial: Wortkern · lokale Daten</span></footer>
+</div><script type="module" src="app.js"></script></body></html>
