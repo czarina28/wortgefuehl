@@ -50,3 +50,5 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .found-list{font-size:14px;color:var(--muted);margin:15px 0}
 footer{display:flex;justify-content:space-between;gap:20px;padding:20px 0 32px;color:var(--muted);font-size:12px}
 @media(max-width:760px){.shell{padding:0 14px}.topbar{padding:16px 0}.tagline{display:none}.game-list{grid-template-columns:repeat(2,minmax(0,1fr))}.game-choice{min-height:58px}.game-choice:last-child{grid-column:span 2}.game-panel{padding:20px 14px}.tile{min-width:32px;height:46px;font-size:23px}.keyboard{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.key{min-height:40px}.panel-heading h2{font-size:24px}}
+
+.character-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}.character-bar .key{min-width:36px;min-height:36px;padding:4px 9px}
