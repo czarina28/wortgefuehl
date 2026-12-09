@@ -52,3 +52,43 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:20px 0 32px;c
 @media(max-width:760px){.shell{padding:0 14px}.topbar{padding:16px 0}.tagline{display:none}.game-list{grid-template-columns:repeat(2,minmax(0,1fr))}.game-choice{min-height:58px}.game-choice:last-child{grid-column:span 2}.game-panel{padding:20px 14px}.tile{min-width:32px;height:46px;font-size:23px}.keyboard{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.key{min-height:40px}.panel-heading h2{font-size:24px}}
 
 .character-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}.character-bar .key{min-width:36px;min-height:36px;padding:4px 9px}
+
+/* Touch-first layout: preserve desktop keyboard interaction and browser zoom. */
+button{touch-action:manipulation}
+.game-panel{min-width:0}
+.next-word{display:block;margin-top:12px}
+.dictionary-info,.dictionary-demo{font-size:11px;margin:0}
+footer{flex-wrap:wrap}
+.character-bar{flex-basis:100%;margin:0;gap:6px}
+.character-bar .key{min-height:44px;min-width:44px}
+@media(max-width:760px){
+ .shell{padding:0 12px;max-width:540px}
+ .topbar{padding:12px 0;gap:8px}
+ .brand{font-size:27px}
+ .link-button{min-height:44px;font-size:11px;padding:4px}
+ .overview{padding:0 0 10px;justify-content:space-between}
+ .game-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:10px}
+ .game-choice{grid-column:span 2;min-height:48px;padding:6px 3px;align-items:center;justify-content:center;text-align:center;border-radius:8px}
+ .game-choice:nth-child(4),.game-choice:last-child{grid-column:span 3}
+ .game-choice .number{display:none}
+ .choice-name{font-size:clamp(10px,3vw,13px);line-height:1.15;overflow-wrap:normal}
+ .game-panel{padding:16px 10px;min-height:0;border-radius:12px}
+ .panel-heading h2{font-size:23px}
+ .panel-note,.small{font-size:13px}
+ .puzzle-area{margin-top:16px}
+ .tiles{gap:4px;justify-content:center;margin:10px 0}
+ .tile{min-width:0;width:clamp(23px,7vw,39px);height:46px;padding:2px;font-size:23px}
+ .keyboard{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:14px 0}
+ .key{min-height:44px;padding:4px;font-size:17px}
+ .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+ .answer{width:100%;font-size:16px;min-height:48px}
+ .character-bar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+ .character-bar .key{min-width:0;min-height:44px;padding:2px;font-size:17px}
+ .primary,.secondary{width:100%;min-height:46px}
+ .puzzle-area>.secondary{margin-top:10px}
+ .scramble{font-size:clamp(22px,6vw,36px);letter-spacing:.07em}
+ .feedback{margin-top:10px;min-height:20px;overflow-wrap:anywhere}
+ .next-word{margin-top:8px}
+ footer{padding:12px 0 24px;font-size:11px;gap:5px}
+ footer span{display:none}
+}
