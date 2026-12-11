@@ -60,3 +60,15 @@ footer span{display:none}
 .audio-help p{margin:4px 0 10px}
 .audio-help button{width:100%;margin-bottom:10px}
 .audio-diagnostics{white-space:pre-wrap;font-size:12px;user-select:text;overflow-wrap:anywhere}
+
+/* Keep reports out of the play area and available even after a round ends. */
+.report-panel{margin-top:10px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.report-panel summary{min-height:44px;padding:12px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.report-form{display:grid;gap:8px;margin:0}
+.report-form p{margin:0}
+.report-form label{display:grid;gap:4px;font-weight:600}
+.report-form select,.report-form textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+.report-form textarea{resize:vertical}
+.report-status:empty{display:none}
+.report-status.good{color:var(--good)}
+.report-status.bad{color:var(--bad)}

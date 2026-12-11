@@ -10,7 +10,7 @@ The first browser prototype implements:
 - **Lückenwort** — supply missing letters.
 - **Buchstabenwerk** — build shorter words using the letters available.
 
-Static HTML, CSS and JavaScript. No build step, backend, accounts or API. LocalStorage keeps round totals and points.
+Static HTML, CSS and JavaScript. No build step or accounts. LocalStorage keeps round totals and points. The optional PHP error-report endpoint stores reports privately on the VPS; see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Quick start
 
@@ -26,7 +26,7 @@ Run conversion and speech playback tests (Node.js 22+ for the speech tests):
 
 ```sh
 python3 -m unittest discover -s tests -v
-node --test tests/test_speech.mjs
+node --test tests/test_*.mjs
 ```
 
 Work on feature branches; review changes via PR before merging.
