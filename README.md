@@ -10,7 +10,7 @@ The first browser prototype implements:
 - **Lückenwort** — supply missing letters.
 - **Buchstabenwerk** — build shorter words using the letters available.
 
-Static HTML, CSS and JavaScript. No build step or accounts. LocalStorage keeps round totals and points. The optional PHP error-report endpoint stores reports privately on the VPS; see [DEVELOPMENT.md](DEVELOPMENT.md).
+Static HTML, CSS and JavaScript. No build step or accounts. LocalStorage keeps round totals, points and private personal statistics (per-game outcomes, daily activity and difficult words). Existing totals are preserved; detailed tracking begins after updating. The optional PHP error-report endpoint stores reports privately on the VPS; see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Quick start
 

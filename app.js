@@ -1,5 +1,6 @@
 import {createSpeechPlayer} from './speech.js?v=1';
 import {createReportPanel} from './report.js?v=1';
+import {ensureStats,recordRound,renderStatistics} from './stats.js?v=1';
 let speechOptions={};
 try{speechOptions={synth:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance}}catch{}
 const speech=createSpeechPlayer(speechOptions);
@@ -19,8 +20,10 @@ const labels={
 let words=[],accepted=new Set(),game='hangman',round=null,lastKey='';
 const seenWords=new Set();
 const STATE='wortgefuehl-v1';
+let view='play';
 let progress;try{progress=JSON.parse(localStorage.getItem(STATE))}catch{}
 if(!progress||!Number.isInteger(progress.rounds)||!Number.isInteger(progress.points))progress={rounds:0,points:0};
+ensureStats(progress);
 function normalize(s){return s.normalize('NFC').trim().toLocaleLowerCase('de-DE')}
 function chars(s){return Array.from(normalize(s))}
 function renderScore(){localStorage.setItem(STATE,JSON.stringify(progress));$('#rounds').textContent=progress.rounds+' Runden gespielt';$('#score').textContent=progress.points+' Punkte'}
@@ -36,7 +39,7 @@ function feedback(message,cls=''){const el=$('#feedback');el.textContent=message
 function element(tag,klass,content){const e=document.createElement(tag);if(klass)e.className=klass;if(content!==undefined)e.textContent=content;return e}
 function button(label,klass,click){const b=element('button',klass,label);b.type='button';b.addEventListener('click',click);return b}
 function setup(){const panel=$('#game-panel');panel.replaceChildren();const heading=element('div','panel-heading');const h=element('h2','',labels[game][0]);const hint=element('div','panel-note',labels[game][1]);heading.append(h,hint);if(labels[game][2])heading.append(element('p','example',labels[game][2]));const area=element('div','puzzle-area');area.id='area';const message=element('div','feedback');message.id='feedback';message.setAttribute('role','status');panel.append(heading,area,message);return area}
-function done(win,why,bonus=10){if(round.done)return;round.done=true;speech.stop();if(round.audioStatus)round.audioStatus.textContent='';progress.rounds++;if(win)progress.points+=bonus;renderScore();feedback(why,win?'good':'bad');$('#area').querySelectorAll('input,button').forEach(x=>x.disabled=true);const next=button('Nächstes Wort →','primary next-word',()=>{newRound();$('#area input')?.focus()});$('#game-panel').insertBefore(next,$('.report-panel'));next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})}
+function done(win,why,bonus=10){if(round.done)return;round.done=true;speech.stop();if(round.audioStatus)round.audioStatus.textContent='';progress.rounds++;if(win)progress.points+=bonus;recordRound(ensureStats(progress),{game,won:win,points:win?bonus:0,word:display(),wrongAttempts:round.wrongAttempts||0,wrongGuesses:round.errors||0,found:round.found?.size||0});renderScore();feedback(why,win?'good':'bad');$('#area').querySelectorAll('input,button').forEach(x=>x.disabled=true);const next=button('Nächstes Wort →','primary next-word',()=>{newRound();$('#area input')?.focus()});$('#game-panel').insertBefore(next,$('.report-panel'));next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})}
 function surrender(area){area.append(button('Auflösen','secondary',()=>done(false,'Die Lösung: '+display()+'.')))}
 function textAnswer(area,answer,question){
  const form=element('form','actions');const input=element('input','answer');
@@ -46,7 +49,7 @@ function textAnswer(area,answer,question){
   e.preventDefault();if(round.done)return;
   round.lastInput=input.value;
   if(normalize(input.value)===normalize(answer))done(true,'Richtig: '+display()+'!');
-  else{feedback('Noch nicht. Versuch es erneut.','bad');input.focus();input.select()}
+  else{round.wrongAttempts=(round.wrongAttempts||0)+1;feedback('Noch nicht. Versuch es erneut.','bad');input.focus();input.select()}
  });
  area.append(form);surrender(area);return form
 }
@@ -135,12 +138,20 @@ function reportContext(owner,mode){
 }
 function newRound(){if(!words.length)return;speech.stop();round={word:game==='building'?pick(6,9):pick(4,10),done:false};const area=setup();if(game==='hangman')renderHangman(area);if(game==='dictation')renderDictation(area);if(game==='anagram')renderAnagram(area);if(game==='completion')renderCompletion(area);if(game==='building')renderBuilding(area);const form=area.querySelector('form');if(form)form.after($('#feedback'));const owner=round,mode=game;$('#game-panel').append(createReportPanel(()=>reportContext(owner,mode)))}
 async function load(){let data;try{const response=await fetch('data/words.json',{cache:'no-store'});if(!response.ok)throw Error('not installed');data=await response.json()}catch{try{const response=await fetch('data/sample.json');if(!response.ok)throw Error('fixture absent');data=await response.json()}catch{$('#game-panel').textContent='Kein Wörterbuch gefunden. Siehe README.md.';return}}if(!data||data.schema_version!==1||!Array.isArray(data.accepted)||!Array.isArray(data.solutions)){$('#game-panel').textContent='Ungültiges Wörterbuch.';return}accepted=new Set(data.accepted);words=data.solutions.filter(w=>accepted.has(w.key)&&w.key.length>=3&&w.spellings?.length);if(!words.length){$('#game-panel').textContent='Keine gültigen Wörter gefunden.';return}const note=element('p',data.fixture?'small dictionary-demo':'small dictionary-info',data.fixture?'Demo-Wörterbuch: '+words.length+' Lösungswörter. Echte Wortkern-Daten installieren (README.md).':'Wortkern · '+words.length.toLocaleString('de-DE')+' Lösungswörter · '+accepted.size.toLocaleString('de-DE')+' gültige Eingabewörter');$('footer').append(note);if(data.fixture)$('.overview').after(note);newRound()}
+function switchView(next){
+ view=next;const isStats=view==='stats';
+ if(isStats){speech.stop();if(round?.audioStatus)round.audioStatus.textContent='';renderStatistics($('#stats-panel'),progress)}
+ $('#game-panel').hidden=isStats;$('.game-selector').hidden=isStats;$('#stats-panel').hidden=!isStats;
+ $('#view-play').setAttribute('aria-pressed',String(!isStats));$('#view-stats').setAttribute('aria-pressed',String(isStats));
+}
+$('#view-play').addEventListener('click',()=>switchView('play'));
+$('#view-stats').addEventListener('click',()=>switchView('stats'));
 $('#game-choice').addEventListener('change',e=>{game=e.target.value;newRound()});
-$('#reset').addEventListener('click',()=>{if(!confirm('Fortschritt wirklich löschen?'))return;progress={rounds:0,points:0};renderScore();newRound()});renderScore();load();
+$('#reset').addEventListener('click',()=>{if(!confirm('Fortschritt und Statistik wirklich löschen?'))return;progress={rounds:0,points:0};ensureStats(progress);renderScore();newRound();if(view==='stats')renderStatistics($('#stats-panel'),progress)});renderScore();load();
 
 // Physical keys are optional; phones use the game's one-tap letter grid.
 document.addEventListener('keydown',e=>{
- if(!round||round.done||game!=='hangman'||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(view!=='play'||!round||round.done||game!=='hangman'||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target?.closest?.('input,textarea,select,[contenteditable],.report-panel'))return;
  const ch=normalize(e.key);
  if(ch.length!==1||!ALPHABET.includes(ch))return;

@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#181b23"><title>Wortgefühl · Ein Gefühl für Wörter</title><link rel="stylesheet" href="styles.css?v=9"></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#181b23"><title>Wortgefühl · Ein Gefühl für Wörter</title><link rel="stylesheet" href="styles.css?v=10"></head>
 <body><div class="shell">
 <header class="topbar"><a class="brand" href="#" aria-label="Wortgefühl">wort<span>gefühl</span><span class="dot">.</span></a><span class="tagline">Ein Gefühl für Wörter.</span><button id="reset" class="link-button">Fortschritt löschen</button></header>
 <main><div class="overview"><span id="rounds">0 Runden gespielt</span><span id="score">0 Punkte</span></div>
+<nav class="view-nav" aria-label="Ansicht"><button id="view-play" type="button" aria-pressed="true">Spielen</button><button id="view-stats" type="button" aria-pressed="false">Meine Statistik</button></nav>
 <div class="game-selector"><label for="game-choice">Spiel</label><select id="game-choice" aria-label="Spiel auswählen">
 <option value="hangman">Wortjagd</option>
 <option value="dictation">Hör genau</option>
 <option value="anagram">Buchstabensalat</option>
 <option value="completion">Lückenwort</option>
 <option value="building">Buchstabenwerk</option>
-</select></div><section id="game-panel" class="game-panel">Wörter werden geladen …</section></main>
+</select></div><section id="game-panel" class="game-panel">Wörter werden geladen …</section><section id="stats-panel" class="game-panel stats-panel" hidden aria-label="Meine Statistik"></section></main>
 <footer><span>Ein Wortgefühl-Prototyp.</span><span>Wortmaterial: Wortkern · lokale Daten</span></footer>
-</div><script type="module" src="app.js?v=9"></script></body></html>
+</div><script type="module" src="app.js?v=10"></script></body></html>
