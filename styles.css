@@ -72,3 +72,11 @@ footer span{display:none}
 .report-status:empty{display:none}
 .report-status.good{color:var(--good)}
 .report-status.bad{color:var(--bad)}
+
+/* Wortjagd is a tap-to-guess game; the other games retain native text input. */
+.keyboard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:4px 0}
+.key{min-height:44px;min-width:0;padding:4px;background:var(--tile);border:1px solid var(--line);border-radius:7px;color:var(--ink);font-weight:750;font-size:17px}
+.key:disabled{opacity:.35;cursor:not-allowed}
+.key.correct:disabled{opacity:1;color:var(--accent);border-color:var(--accent);background:var(--bg)}
+.key.incorrect:disabled{text-decoration:line-through}
+@media(min-width:500px){.keyboard{grid-template-columns:repeat(10,minmax(0,1fr))}}

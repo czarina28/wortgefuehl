@@ -10,7 +10,7 @@ function configureInput(input,enterKey='go'){
 }
 const ALPHABET='abcdefghijklmnopqrstuvwxyzäöüß';
 const labels={
- hangman:['Wortjagd','Errate das versteckte Wort Buchstabe für Buchstabe. Gib einen Buchstaben ein und tippe auf „Raten“. Kommt er im Wort vor, erscheint er an allen passenden Stellen. Du darfst siebenmal falsch raten.','Beispiel: · · · · → Du rätst A → · A · · (MAUS).'],
+ hangman:['Wortjagd','Tippe auf einen Buchstaben, um das versteckte Wort zu erraten. Richtige Buchstaben werden überall im Wort angezeigt. Du hast sieben Fehlversuche.'],
  dictation:['Hör genau','Tippe auf „Wort anhören“ und schreibe das ganze Wort so, wie du es gehört hast.'],
  anagram:['Buchstabensalat','Bringe alle angezeigten Buchstaben in die richtige Reihenfolge und schreibe das gesuchte Wort.'],
  completion:['Lückenwort','Schreibe nur die fehlenden Buchstaben von links nach rechts, nicht das ganze Wort.','Beispiel: H · U · → AS (HAUS).'],
@@ -52,33 +52,30 @@ function textAnswer(area,answer,question){
 }
 function renderHangman(area){
  round.used=new Set();round.errors=0;
- const letters=chars(round.word.key);
+ const owner=round,letters=chars(owner.word.key);
  const status=element('div','small attempts');const tiles=element('div','tiles');
- const wrong=element('div','small wrong-letters');
- const form=element('form','actions');
- const input=element('input','answer');input.id='answer';input.required=true;
- configureInput(input);input.setAttribute('aria-label','Ein Buchstabe');input.placeholder='Ein Buchstabe';
- const submit=element('button','primary','Raten');submit.type='submit';form.append(input,submit);
+ const keyboard=element('div','keyboard');keyboard.setAttribute('role','group');keyboard.setAttribute('aria-label','Buchstaben raten');
  const refresh=()=>{
-  status.textContent='Noch '+(7-round.errors)+' von 7 Fehlversuchen';
-  tiles.replaceChildren(...letters.map(ch=>element('span','tile '+(round.used.has(ch)?'revealed':'missing'),round.used.has(ch)?(ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE')):'·')));
-  tiles.setAttribute('aria-label',letters.map(ch=>round.used.has(ch)?ch:'unbekannt').join(', '));
-  round.puzzle=[...tiles.children].map(t=>t.textContent).join(' ');const misses=[...round.used].filter(ch=>!letters.includes(ch));
-  wrong.textContent=misses.length?'Falsch geraten: '+misses.map(ch=>ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE')).join(' · '):'Noch keine falschen Buchstaben';
+  status.textContent='Noch '+(7-owner.errors)+' Fehlversuche';
+  tiles.replaceChildren(...letters.map(ch=>element('span','tile '+(owner.used.has(ch)?'revealed':'missing'),owner.used.has(ch)?(ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE')):'·')));
+  tiles.setAttribute('aria-label',letters.map(ch=>owner.used.has(ch)?ch:'unbekannt').join(', '));
+  owner.puzzle=[...tiles.children].map(t=>t.textContent).join(' ');
  };
- form.addEventListener('submit',e=>{
-  e.preventDefault();if(round.done)return;
-  round.lastInput=input.value;const ch=normalize(input.value);input.value='';
-  if(ch.length!==1||!ALPHABET.includes(ch)){feedback('Bitte genau einen Buchstaben eingeben.','bad');input.focus();return}
-  if(round.used.has(ch)){feedback('Diesen Buchstaben hast du schon geraten.','bad');input.focus();return}
-  round.used.add(ch);
-  const hit=letters.includes(ch);if(!hit)round.errors++;
-  refresh();
-  if(letters.every(c=>round.used.has(c)))done(true,'Gefunden: '+display()+'!');
-  else if(round.errors===7)done(false,'Leider nicht: '+display()+'.');
-  else{feedback(hit?'Richtig geraten!':'Dieser Buchstabe kommt nicht vor.',hit?'good':'bad');input.focus()}
- });
- area.append(status,tiles,form,wrong);refresh();surrender(area)
+ for(const ch of 'qwertzuiopüasdfghjklöäyxcvbnmß'){
+  const letter=ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE');
+  const key=button(letter,'key',()=>{
+   if(round!==owner||owner.done||owner.used.has(ch))return;
+   owner.lastInput=ch;owner.used.add(ch);
+   const hit=letters.includes(ch);if(!hit)owner.errors++;
+   key.disabled=true;key.classList.add(hit?'correct':'incorrect');
+   key.setAttribute('aria-label',letter+(hit?' – richtig':' – falsch'));
+   refresh();
+   if(letters.every(c=>owner.used.has(c)))done(true,'Gefunden: '+display()+'!');
+   else if(owner.errors===7)done(false,'Leider nicht: '+display()+'.');
+  });
+  key.dataset.letter=ch;key.setAttribute('aria-label','Buchstabe '+letter);keyboard.append(key);
+ }
+ area.append(status,tiles,keyboard);refresh();surrender(area)
 }
 function renderDictation(area){
  const owner=round;
@@ -140,3 +137,13 @@ function newRound(){if(!words.length)return;speech.stop();round={word:game==='bu
 async function load(){let data;try{const response=await fetch('data/words.json',{cache:'no-store'});if(!response.ok)throw Error('not installed');data=await response.json()}catch{try{const response=await fetch('data/sample.json');if(!response.ok)throw Error('fixture absent');data=await response.json()}catch{$('#game-panel').textContent='Kein Wörterbuch gefunden. Siehe README.md.';return}}if(!data||data.schema_version!==1||!Array.isArray(data.accepted)||!Array.isArray(data.solutions)){$('#game-panel').textContent='Ungültiges Wörterbuch.';return}accepted=new Set(data.accepted);words=data.solutions.filter(w=>accepted.has(w.key)&&w.key.length>=3&&w.spellings?.length);if(!words.length){$('#game-panel').textContent='Keine gültigen Wörter gefunden.';return}const note=element('p',data.fixture?'small dictionary-demo':'small dictionary-info',data.fixture?'Demo-Wörterbuch: '+words.length+' Lösungswörter. Echte Wortkern-Daten installieren (README.md).':'Wortkern · '+words.length.toLocaleString('de-DE')+' Lösungswörter · '+accepted.size.toLocaleString('de-DE')+' gültige Eingabewörter');$('footer').append(note);if(data.fixture)$('.overview').after(note);newRound()}
 $('#game-choice').addEventListener('change',e=>{game=e.target.value;newRound()});
 $('#reset').addEventListener('click',()=>{if(!confirm('Fortschritt wirklich löschen?'))return;progress={rounds:0,points:0};renderScore();newRound()});renderScore();load();
+
+// Physical keys are optional; phones use the game's one-tap letter grid.
+document.addEventListener('keydown',e=>{
+ if(!round||round.done||game!=='hangman'||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target?.closest?.('input,textarea,select,[contenteditable],.report-panel'))return;
+ const ch=normalize(e.key);
+ if(ch.length!==1||!ALPHABET.includes(ch))return;
+ const key=[...document.querySelectorAll('.keyboard .key')].find(b=>b.dataset.letter===ch);
+ if(key&&!key.disabled){e.preventDefault();key.click()}
+});
