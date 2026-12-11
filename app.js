@@ -149,7 +149,13 @@ function renderBuilding(area){
  round.targets=buildingTargets(round.word.key);
  const targetKeys=new Set(round.targets.map(w=>w.key));
  round.puzzle=chars(shuffle([...new Set(chars(round.word.key))].join(''))).map(c=>c==='ß'?'ẞ':c.toLocaleUpperCase('de-DE')).join(' · ');
- area.append(element('div','small','Deine Buchstaben:'),element('div','scramble',round.puzzle));
+ const letterDisplay=element('div','scramble',round.puzzle);
+ area.append(element('div','small','Deine Buchstaben:'),letterDisplay,button('⇄ Buchstaben mischen','secondary',()=>{
+  if(round.done)return;
+  const current=round.puzzle.split(' · ').join('').toLocaleLowerCase('de-DE');
+  round.puzzle=chars(shuffle(current)).map(c=>c==='ß'?'ẞ':c.toLocaleUpperCase('de-DE')).join(' · ');
+  letterDisplay.textContent=round.puzzle;
+ }));
  const counter=element('div','small'), board=element('div','building-targets'), found=element('div','found-list');
  const form=element('form','actions'), field=element('input','answer');
  field.id='answer';field.required=true;configureInput(field);field.setAttribute('aria-label','Wort bilden');field.placeholder='Dein Wort';
