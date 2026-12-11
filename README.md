@@ -22,10 +22,11 @@ Visit http://localhost:8080. The repository includes **synthetic development sam
 
 Generated dictionaries are deliberately excluded from Git. The repository is currently public; **do not publish Wortkern-derived data until the relevant licensing review is complete**.
 
-Run conversion tests:
+Run conversion and speech playback tests (Node.js 22+ for the speech tests):
 
 ```sh
 python3 -m unittest discover -s tests -v
+node --test tests/test_speech.mjs
 ```
 
 Work on feature branches; review changes via PR before merging.
