@@ -51,3 +51,12 @@ footer span{display:none}
 .dictionary-info,.dictionary-demo{font-size:11px;margin:0}
 @media(min-width:420px){.game-panel{padding:20px 16px}}
 @media(max-width:350px){.shell{padding:0 8px}.game-panel{padding:12px 8px}.actions{gap:5px}.primary,.secondary{padding:10px}.tile{font-size:16px}}
+
+/* Optional dictation troubleshooting stays out of the normal play flow. */
+.audio-status:empty{display:none}
+.audio-status.bad{color:var(--bad)}
+.audio-help{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.audio-help summary{cursor:pointer;padding:9px 0;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.audio-help p{margin:4px 0 10px}
+.audio-help button{width:100%;margin-bottom:10px}
+.audio-diagnostics{white-space:pre-wrap;font-size:12px;user-select:text;overflow-wrap:anywhere}

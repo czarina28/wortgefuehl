@@ -1,3 +1,7 @@
+import {createSpeechPlayer} from './speech.js?v=1';
+let speechOptions={};
+try{speechOptions={synth:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance}}catch{}
+const speech=createSpeechPlayer(speechOptions);
 const $=s=>document.querySelector(s);
 function configureInput(input,enterKey='go'){
  input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocorrect','off');
@@ -31,7 +35,7 @@ function feedback(message,cls=''){const el=$('#feedback');el.textContent=message
 function element(tag,klass,content){const e=document.createElement(tag);if(klass)e.className=klass;if(content!==undefined)e.textContent=content;return e}
 function button(label,klass,click){const b=element('button',klass,label);b.type='button';b.addEventListener('click',click);return b}
 function setup(){const panel=$('#game-panel');panel.replaceChildren();const heading=element('div','panel-heading');const h=element('h2','',labels[game][0]);const hint=element('div','panel-note',labels[game][1]);heading.append(h,hint);if(labels[game][2])heading.append(element('p','example',labels[game][2]));const area=element('div','puzzle-area');area.id='area';const message=element('div','feedback');message.id='feedback';message.setAttribute('role','status');panel.append(heading,area,message);return area}
-function done(win,why,bonus=10){if(round.done)return;round.done=true;progress.rounds++;if(win)progress.points+=bonus;renderScore();feedback(why,win?'good':'bad');$('#area').querySelectorAll('input,button').forEach(x=>x.disabled=true);const next=button('Nächstes Wort →','primary next-word',()=>{newRound();$('#area input')?.focus()});$('#game-panel').append(next);next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})}
+function done(win,why,bonus=10){if(round.done)return;round.done=true;speech.stop();if(round.audioStatus)round.audioStatus.textContent='';progress.rounds++;if(win)progress.points+=bonus;renderScore();feedback(why,win?'good':'bad');$('#area').querySelectorAll('input,button').forEach(x=>x.disabled=true);const next=button('Nächstes Wort →','primary next-word',()=>{newRound();$('#area input')?.focus()});$('#game-panel').append(next);next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})}
 function surrender(area){area.append(button('Auflösen','secondary',()=>done(false,'Die Lösung: '+display()+'.')))}
 function textAnswer(area,answer,question){
  const form=element('form','actions');const input=element('input','answer');
@@ -74,14 +78,52 @@ function renderHangman(area){
  });
  area.append(status,tiles,form,wrong);refresh();surrender(area)
 }
-function speak(){if(!('speechSynthesis' in window)){feedback('Sprachausgabe wird von diesem Browser nicht unterstützt.','bad');return}const sound=new SpeechSynthesisUtterance(display());sound.lang='de-DE';sound.rate=.8;sound.onerror=()=>feedback('Sprachausgabe konnte nicht gestartet werden.','bad');speechSynthesis.cancel();speechSynthesis.speak(sound)}
-function renderDictation(area){area.append(button('▶ Wort anhören','secondary',speak));textAnswer(area,round.word.key,'Gehörtes Wort');}
+function renderDictation(area){
+ const owner=round;
+ const status=element('div','audio-status small');status.setAttribute('role','status');owner.audioStatus=status;
+ const help=element('details','audio-help');
+ help.append(element('summary','','Kein Ton? Audio-Hilfe'));
+ help.append(element('p','','Versuche es mit der automatischen Stimmwahl. Wenn du Wortgefühl über WhatsApp geöffnet hast, kopiere den Link und öffne ihn direkt in Safari oder Chrome. Prüfe auch den Lautlosmodus und verbundene Bluetooth-Geräte.'));
+ const info=element('div','audio-diagnostics');
+ function updateDiagnostics(){
+  const d=speech.diagnostics();
+  info.textContent=[
+   'Technische Informationen (nur auf diesem Gerät):',
+   'Browser: '+navigator.userAgent,
+   'Sprachausgabe: '+(d.available?'verfügbar':'nicht verfügbar'),
+   'Stimmen: '+d.voiceCount+'; Deutsch: '+(d.germanVoices.join(', ')||'keine gemeldet'),
+   'Letzte Stimme: '+d.lastVoice,
+   'Letzter Status: '+d.lastResult
+  ].join('\n')
+ }
+ let retryDefault=false;
+ function listen(useDefault=false){
+  if(round!==owner||round.done)return;
+  speech.play(display(),{useDefault,onStatus:(state,code)=>{
+   if(round!==owner||round.done)return;
+   status.className='audio-status small'+(state==='error'?' bad':'');
+   if(state==='starting')status.textContent='Sprachausgabe wird gestartet …';
+   if(state==='speaking')status.textContent='Wiedergabe läuft …';
+   if(state==='ended'){status.textContent='Wiedergabe beendet.';retryDefault=false}
+   if(state==='error'){
+    status.textContent='Sprachausgabe nicht möglich. Tippe erneut oder öffne Wortgefühl direkt in Safari oder Chrome.';
+    retryDefault=!useDefault;
+   }
+   if(help.open)updateDiagnostics()
+  }})
+ }
+ help.append(button('Automatische Stimme versuchen','secondary',()=>listen(true)),info);
+ help.addEventListener('toggle',()=>{if(help.open)updateDiagnostics()});
+ area.append(button('▶ Wort anhören','secondary',()=>listen(retryDefault)),status);
+ textAnswer(area,round.word.key,'Gehörtes Wort');
+ area.append(help)
+}
 function shuffle(word){const a=chars(word);for(let z=0;z<12;z++){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.join('')!==word)break}return a.join('')}
 function renderAnagram(area){area.append(element('div','scramble',shuffle(round.word.key).toLocaleUpperCase('de-DE')));textAnswer(area,round.word.key,'Entschlüsseltes Wort')}
 function renderCompletion(area){const letters=chars(round.word.key);const hidden=new Set();const count=Math.max(1,Math.floor(letters.length*.38));while(hidden.size<count)hidden.add(Math.floor(Math.random()*letters.length));const tiles=element('div','tiles');letters.forEach((ch,i)=>tiles.append(element('span','tile',hidden.has(i)?'·':(ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE')))));const missing=[...hidden].sort((a,b)=>a-b).map(i=>letters[i]).join('');area.append(tiles);textAnswer(area,missing,'Fehlende Buchstaben')}
 function canBuild(word,source){const inventory=new Map();for(const c of chars(source))inventory.set(c,(inventory.get(c)||0)+1);for(const c of chars(word)){const n=inventory.get(c)||0;if(!n)return false;inventory.set(c,n-1)}return true}
 function renderBuilding(area){round.found=new Set();area.append(element('div','small','Deine Buchstaben:'),element('div','scramble',chars(round.word.key).join(' · ').toLocaleUpperCase('de-DE')));const counter=element('div','small','0 Wörter gefunden');const found=element('div','found-list');const form=element('form','actions');const field=element('input','answer');field.id='answer';field.required=true;configureInput(field);field.setAttribute('aria-label','Wort bilden');field.placeholder='Dein Wort';const submit=element('button','primary','Eintragen');submit.type='submit';form.append(field,submit);area.append(counter,form,found);form.addEventListener('submit',e=>{e.preventDefault();if(round.done)return;const w=normalize(field.value);field.value='';field.focus();if(w.length<3){feedback('Mindestens drei Buchstaben.','bad');return}if(w===round.word.key){feedback('Versuche ein kürzeres Wort.','bad');return}if(round.found.has(w)){feedback('Schon gefunden.','bad');return}if(!canBuild(w,round.word.key)){feedback('Nicht genug passende Buchstaben.','bad');return}if(!accepted.has(w)){feedback('Dieses Wort steht nicht im Wörterbuch.','bad');return}round.found.add(w);counter.textContent=round.found.size+' Wörter gefunden';found.textContent=[...round.found].sort().join(' · ');feedback('Gefunden!','good')});area.append(button('Runde beenden','secondary',()=>done(true,round.found.size+' Wörter gefunden.',Math.min(10,round.found.size)*2)))}
-function newRound(){if(!words.length)return;if('speechSynthesis'in window)speechSynthesis.cancel();round={word:game==='building'?pick(6,9):pick(4,10),done:false};const area=setup();if(game==='hangman')renderHangman(area);if(game==='dictation')renderDictation(area);if(game==='anagram')renderAnagram(area);if(game==='completion')renderCompletion(area);if(game==='building')renderBuilding(area);const form=area.querySelector('form');if(form)form.after($('#feedback'))}
+function newRound(){if(!words.length)return;speech.stop();round={word:game==='building'?pick(6,9):pick(4,10),done:false};const area=setup();if(game==='hangman')renderHangman(area);if(game==='dictation')renderDictation(area);if(game==='anagram')renderAnagram(area);if(game==='completion')renderCompletion(area);if(game==='building')renderBuilding(area);const form=area.querySelector('form');if(form)form.after($('#feedback'))}
 async function load(){let data;try{const response=await fetch('data/words.json',{cache:'no-store'});if(!response.ok)throw Error('not installed');data=await response.json()}catch{try{const response=await fetch('data/sample.json');if(!response.ok)throw Error('fixture absent');data=await response.json()}catch{$('#game-panel').textContent='Kein Wörterbuch gefunden. Siehe README.md.';return}}if(!data||data.schema_version!==1||!Array.isArray(data.accepted)||!Array.isArray(data.solutions)){$('#game-panel').textContent='Ungültiges Wörterbuch.';return}accepted=new Set(data.accepted);words=data.solutions.filter(w=>accepted.has(w.key)&&w.key.length>=3&&w.spellings?.length);if(!words.length){$('#game-panel').textContent='Keine gültigen Wörter gefunden.';return}const note=element('p',data.fixture?'small dictionary-demo':'small dictionary-info',data.fixture?'Demo-Wörterbuch: '+words.length+' Lösungswörter. Echte Wortkern-Daten installieren (README.md).':'Wortkern · '+words.length.toLocaleString('de-DE')+' Lösungswörter · '+accepted.size.toLocaleString('de-DE')+' gültige Eingabewörter');$('footer').append(note);if(data.fixture)$('.overview').after(note);newRound()}
 $('#game-choice').addEventListener('change',e=>{game=e.target.value;newRound()});
 $('#reset').addEventListener('click',()=>{if(!confirm('Fortschritt wirklich löschen?'))return;progress={rounds:0,points:0};renderScore();newRound()});renderScore();load();
