@@ -15,7 +15,7 @@ const labels={
  dictation:['Hör genau','Tippe auf „Wort anhören“ und schreibe das ganze Wort so, wie du es gehört hast.'],
  anagram:['Buchstabensalat','Bringe alle angezeigten Buchstaben in die richtige Reihenfolge und schreibe das gesuchte Wort.'],
  completion:['Lückenwort','Schreibe nur die fehlenden Buchstaben von links nach rechts, nicht das ganze Wort.','Beispiel: H · U · → AS (HAUS).'],
- building:['Buchstabenwerk','Bilde möglichst viele Wörter aus den vorgegebenen Buchstaben. Jedes Wort muss mindestens drei Buchstaben haben. Du darfst jeden Buchstaben beliebig oft verwenden.']
+ building:['Buchstabenwerk','Finde die Zielwörter aus den vorgegebenen Buchstaben. Weitere gültige Wörter zählen als Bonuswörter. Jedes Wort muss mindestens drei Buchstaben haben. Du darfst jeden Buchstaben beliebig oft verwenden.']
 };
 let words=[],accepted=new Set(),game='hangman',round=null,lastKey='';
 const seenWords=new Set();
@@ -125,7 +125,68 @@ function shuffle(word){const a=chars(word);for(let z=0;z<12;z++){for(let i=a.len
 function renderAnagram(area){round.puzzle=shuffle(round.word.key).toLocaleUpperCase('de-DE');area.append(element('div','scramble',round.puzzle));textAnswer(area,round.word.key,'Entschlüsseltes Wort')}
 function renderCompletion(area){const letters=chars(round.word.key);const hidden=new Set();const count=Math.max(1,Math.floor(letters.length*.38));while(hidden.size<count)hidden.add(Math.floor(Math.random()*letters.length));const tiles=element('div','tiles');letters.forEach((ch,i)=>tiles.append(element('span','tile',hidden.has(i)?'·':(ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE')))));const missing=[...hidden].sort((a,b)=>a-b).map(i=>letters[i]).join('');round.puzzle=[...tiles.children].map(t=>t.textContent).join(' ');round.expected=missing;area.append(tiles);textAnswer(area,missing,'Fehlende Buchstaben')}
 function canBuild(word,source){const available=new Set(chars(source));return chars(word).every(c=>available.has(c))}
-function renderBuilding(area){round.found=new Set();round.puzzle=[...new Set(chars(round.word.key))].map(c=>c==='ß'?'ẞ':c.toLocaleUpperCase('de-DE')).join(' · ');area.append(element('div','small','Deine Buchstaben:'),element('div','scramble',round.puzzle));const counter=element('div','small','0 Wörter gefunden');const found=element('div','found-list');const form=element('form','actions');const field=element('input','answer');field.id='answer';field.required=true;configureInput(field);field.setAttribute('aria-label','Wort bilden');field.placeholder='Dein Wort';const submit=element('button','primary','Eintragen');submit.type='submit';form.append(field,submit);area.append(counter,form,found);form.addEventListener('submit',e=>{e.preventDefault();if(round.done)return;round.lastInput=field.value;const w=normalize(field.value);field.value='';field.focus();if(w.length<3){feedback('Mindestens drei Buchstaben.','bad');return}if(w===round.word.key){feedback('Versuche ein anderes Wort.','bad');return}if(round.found.has(w)){feedback('Schon gefunden.','bad');return}if(!canBuild(w,round.word.key)){feedback('Verwende nur die vorgegebenen Buchstaben.','bad');return}if(!accepted.has(w)){feedback('Dieses Wort steht nicht im Wörterbuch.','bad');return}round.found.add(w);counter.textContent=round.found.size+' Wörter gefunden';found.textContent=[...round.found].sort().join(' · ');feedback('Gefunden!','good')});area.append(button('Runde beenden','secondary',()=>done(true,round.found.size+' Wörter gefunden.',Math.min(10,round.found.size)*2)))}
+function buildingTargets(source){
+ const available=new Set(chars(source)), groups=new Map();
+ for(const w of words){
+  const n=chars(w.key).length;
+  if(w.key===source||n<3||n>9||!chars(w.key).every(c=>available.has(c)))continue;
+  if(!groups.has(n))groups.set(n,[]);
+  groups.get(n).push(w);
+ }
+ const targets=[], quotas={3:5,4:4,5:4,6:2};
+ for(const [n,pool] of groups){
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ }
+ for(const [n,q] of Object.entries(quotas))targets.push(...(groups.get(Number(n))||[]).splice(0,q));
+ for(const n of [...groups.keys()].sort((a,b)=>a-b)){
+  if(targets.length>=15)break;
+  targets.push(...groups.get(n).splice(0,15-targets.length));
+ }
+ return targets.sort((a,b)=>chars(a.key).length-chars(b.key).length||a.key.localeCompare(b.key,'de'));
+}
+function renderBuilding(area){
+ round.found=new Set();
+ round.targets=buildingTargets(round.word.key);
+ const targetKeys=new Set(round.targets.map(w=>w.key));
+ round.puzzle=chars(shuffle([...new Set(chars(round.word.key))].join(''))).map(c=>c==='ß'?'ẞ':c.toLocaleUpperCase('de-DE')).join(' · ');
+ area.append(element('div','small','Deine Buchstaben:'),element('div','scramble',round.puzzle));
+ const counter=element('div','small'), board=element('div','building-targets'), found=element('div','found-list');
+ const form=element('form','actions'), field=element('input','answer');
+ field.id='answer';field.required=true;configureInput(field);field.setAttribute('aria-label','Wort bilden');field.placeholder='Dein Wort';
+ const submit=element('button','primary','Eintragen');submit.type='submit';form.append(field,submit);
+ function refresh(reveal=false){
+  const hits=round.targets.filter(w=>round.found.has(w.key)).length;
+  const bonus=[...round.found].filter(w=>!targetKeys.has(w)).sort((a,b)=>a.localeCompare(b,'de'));
+  counter.textContent=hits+' von '+round.targets.length+' Zielwörtern · '+bonus.length+' Bonuswörter';
+  board.replaceChildren();
+  for(const n of [...new Set(round.targets.map(w=>chars(w.key).length))]){
+   const label=element('div','small',n+' Buchstaben');label.style.marginTop='8px';board.append(label);
+   const row=element('div','target-row');Object.assign(row.style,{display:'flex',flexWrap:'wrap',gap:'6px',marginTop:'5px'});
+   for(const w of round.targets.filter(w=>chars(w.key).length===n)){
+    const hit=round.found.has(w.key);
+    const tile=element('span','target-word',hit||reveal?(w.spellings[0]||w.key):Array(n).fill('·').join(' '));
+    Object.assign(tile.style,{border:'1px solid currentColor',borderRadius:'5px',padding:'5px 8px',color:hit?'#d4f65b':reveal?'#f0a080':'inherit',opacity:hit||reveal?'1':'.65',fontVariantNumeric:'tabular-nums'});
+    tile.setAttribute('aria-label',hit?'Gefunden: '+tile.textContent:reveal?'Nicht gefunden: '+tile.textContent:n+' Buchstaben, noch offen');row.append(tile);
+   }
+   board.append(row);
+  }
+  found.textContent=bonus.length?'Bonuswörter: '+bonus.join(' · '):'';
+  return hits;
+ }
+ area.append(counter,board,form,found);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();if(round.done)return;round.lastInput=field.value;const w=normalize(field.value);field.value='';field.focus();
+  if(chars(w).length<3){feedback('Mindestens drei Buchstaben.','bad');return}
+  if(w===round.word.key){feedback('Versuche ein anderes Wort.','bad');return}
+  if(round.found.has(w)){feedback('Schon gefunden.','bad');return}
+  if(!canBuild(w,round.word.key)){feedback('Verwende nur die vorgegebenen Buchstaben.','bad');return}
+  if(!accepted.has(w)){feedback('Dieses Wort steht nicht im Wörterbuch.','bad');return}
+  round.found.add(w);const hits=refresh();
+  feedback(round.targets.length&&hits===round.targets.length?'Alle Zielwörter gefunden! Du kannst weitere Bonuswörter sammeln.':targetKeys.has(w)?'Zielwort gefunden!':'Bonuswort gefunden!','good');
+ });
+ area.append(button('Runde beenden','secondary',()=>{refresh(true);done(true,round.found.size+' Wörter gefunden.',Math.min(10,round.found.size)*2)}));
+ refresh();
+}
 function reportContext(owner,mode){
  const clip=(value,max=200)=>Array.from(String(value??'')).slice(0,max).join('');
  const context=mode==='hangman'?'Geratene Buchstaben: '+[...owner.used].join(' ')+'; Fehlversuche: '+owner.errors
