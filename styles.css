@@ -119,12 +119,10 @@ body{background:#eee9dc;font-family:"Trebuchet MS",Arial,sans-serif}
 .tile,.tile.revealed{background:transparent;border:0;border-bottom:2px solid #43736b;border-radius:0}
 .keyboard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 7px;--pitch:calc(100% / 11.4)}
 .key-row{display:flex;width:100%}
-.key-row:nth-child(2){padding-right:calc(.4 * var(--pitch))}
-.key-row:nth-child(3){padding-left:calc(.4 * var(--pitch))}
-.key-row:last-child{padding-left:var(--pitch);padding-right:calc(3.4 * var(--pitch))}
-.key-row:first-child{align-items:center;justify-content:space-between;padding-right:calc(.9 * var(--pitch))}
+.key-row:first-child{padding-right:calc(.4 * var(--pitch))}
+.key-row:nth-child(2){padding-left:calc(.4 * var(--pitch))}
+.key-row:last-child{padding-left:var(--pitch);padding-right:calc(2.4 * var(--pitch))}
 .key{flex:1;margin:0 2px;padding:0;border-radius:6px;font:800 clamp(14px,4vw,20px) Arial,sans-serif}
-.key-row:first-child .key{flex:none;width:9%}
 .key.correct:disabled{background:#80edd1;color:#103731;border-color:#80edd1;box-shadow:none}
 .key.incorrect:disabled{opacity:.55;box-shadow:none}
 button:active:enabled{transform:translateY(2px);box-shadow:none}
