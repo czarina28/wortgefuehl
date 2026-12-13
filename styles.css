@@ -1,8 +1,8 @@
 :root {
   color-scheme: dark;
-  --bg:#181b23; --panel:#222630; --tile:#383d49;
-  --ink:#f6f7fa; --muted:#b0b6c4; --line:#414754;
-  --accent:#d5f65b; --good:#d5f65b; --bad:#ff9b9b;
+  --bg:#183034; --panel:#183034; --tile:#284548;
+  --ink:#f6f7fa; --muted:#d2dfd9; --line:#567071;
+  --accent:#ffda59; --good:#ffda59; --bad:#ff9b9b;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -74,12 +74,10 @@ footer span{display:none}
 .report-status.bad{color:var(--bad)}
 
 /* Wortjagd is a tap-to-guess game; the other games retain native text input. */
-.keyboard{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:4px 0}
 .key{min-height:44px;min-width:0;padding:4px;background:var(--tile);border:1px solid var(--line);border-radius:7px;color:var(--ink);font-weight:750;font-size:17px}
 .key:disabled{opacity:.35;cursor:not-allowed}
 .key.correct:disabled{opacity:1;color:var(--accent);border-color:var(--accent);background:var(--bg)}
 .key.incorrect:disabled{text-decoration:line-through}
-@media(min-width:500px){.keyboard{grid-template-columns:repeat(10,minmax(0,1fr))}}
 
 /* Personal statistics: same mobile-first layout, dark palette and lime accent. */
 [hidden]{display:none!important}
@@ -102,3 +100,40 @@ footer span{display:none}
 .stat-played{height:100%;background:#596170;border-radius:9px;overflow:hidden}
 .stat-problem{padding:8px 0;border-bottom:1px solid var(--line)}
 .stat-problem>.small{text-align:right}
+
+/* Moulded case and cream control keys */
+body{background:#eee9dc;font-family:"Trebuchet MS",Arial,sans-serif}
+.shell{max-width:620px;margin:clamp(6px,3vw,34px) auto 24px;padding:0 clamp(10px,4vw,26px);background:linear-gradient(115deg,#e94429,#bf261b);border-radius:34px;box-shadow:inset 0 3px 3px #ffffff57,inset 0 -4px 5px #941712,0 6px #8f2319,0 18px 30px #51241338}
+.topbar{padding:14px 0 8px}
+.brand{font:900 clamp(28px,7vw,42px)/1 Arial,sans-serif;letter-spacing:-.065em;color:#fff4ce;text-shadow:0 2px #982014}
+.topbar:after{content:"";flex:1;max-width:106px;height:34px;background:radial-gradient(circle,#72190e 2px,transparent 2.5px) center/8px 8px}
+.link-button,.overview,footer,footer .small{color:#fff7e2}
+.overview{padding:8px 12px;background:#921f17;border-radius:10px;margin-bottom:12px}
+.view-nav button,.game-selector select,.secondary,.primary,.key{background:linear-gradient(#fff9df,#f2e7c2);color:#182e31;border:1px solid #fff4d1;box-shadow:0 3px #b29d76,0 5px 4px #380d0840}
+.view-nav button[aria-pressed=true],.primary{background:#ffcf37;border-color:#ffe381;color:#202e2d;box-shadow:0 3px #ba8016}
+.game-selector label{color:white;text-transform:uppercase;letter-spacing:.1em}
+.game-selector{margin-bottom:16px}
+.game-panel{border:0;border-radius:18px;box-shadow:inset 0 3px 6px #071516,0 2px #ff8466}
+.tiles,.scramble{background:#061716;border-radius:9px;box-shadow:inset 0 4px 7px #0009,0 1px #526461;padding:8px 4px;text-align:center}
+.tile,.tile.revealed,.tile.missing,.scramble{font-family:monospace;color:#86ffdf;text-shadow:0 0 9px #35f5cb77}
+.tile,.tile.revealed{background:transparent;border:0;border-bottom:2px solid #43736b;border-radius:0}
+.keyboard{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 7px;--pitch:calc(100% / 11.4)}
+.key-row{display:flex;width:100%}
+.key-row:nth-child(2){padding-right:calc(.4 * var(--pitch))}
+.key-row:nth-child(3){padding-left:calc(.4 * var(--pitch))}
+.key-row:last-child{padding-left:var(--pitch);padding-right:calc(3.4 * var(--pitch))}
+.key-row:first-child{align-items:center;justify-content:space-between;padding-right:calc(.9 * var(--pitch))}
+.key{flex:1;margin:0 2px;padding:0;border-radius:6px;font:800 clamp(14px,4vw,20px) Arial,sans-serif}
+.key-row:first-child .key{flex:none;width:9%}
+.key.correct:disabled{background:#80edd1;color:#103731;border-color:#80edd1;box-shadow:none}
+.key.incorrect:disabled{opacity:.55;box-shadow:none}
+button:active:enabled{transform:translateY(2px);box-shadow:none}
+button:focus-visible,select:focus-visible{outline-color:#80edd1}
+@media(max-width:540px){
+ .shell{margin-top:0;padding:0 6px;border-radius:18px}
+ .game-panel{padding:14px 5px}
+ .panel-heading,.topbar,.game-selector,.actions{padding-inline:6px}
+ .key{margin:0 1px;border-radius:4px}
+ .topbar:after{display:none}
+ .tiles{gap:1px}
+}

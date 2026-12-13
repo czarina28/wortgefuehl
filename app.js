@@ -64,21 +64,26 @@ function renderHangman(area){
   tiles.setAttribute('aria-label',letters.map(ch=>owner.used.has(ch)?ch:'unbekannt').join(', '));
   owner.puzzle=[...tiles.children].map(t=>t.textContent).join(' ');
  };
- for(const ch of 'qwertzuiopüasdfghjklöäyxcvbnmß'){
-  const letter=ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE');
-  const key=button(letter,'key',()=>{
-   if(round!==owner||owner.done||owner.used.has(ch))return;
-   owner.lastInput=ch;owner.used.add(ch);
-   const hit=letters.includes(ch);if(!hit)owner.errors++;
-   key.disabled=true;key.classList.add(hit?'correct':'incorrect');
-   key.setAttribute('aria-label',letter+(hit?' – richtig':' – falsch'));
-   refresh();
-   if(letters.every(c=>owner.used.has(c)))done(true,'Gefunden: '+display()+'!');
-   else if(owner.errors===7)done(false,'Leider nicht: '+display()+'.');
-  });
-  key.dataset.letter=ch;key.setAttribute('aria-label','Buchstabe '+letter);keyboard.append(key);
+ for(const layout of ['ß','qwertzuiopü','asdfghjklöä','yxcvbnm']){
+  const row=element('div','key-row');
+  keyboard.append(row);
+  if(layout==='ß')row.append(status);
+  for(const ch of layout){
+   const letter=ch==='ß'?'ẞ':ch.toLocaleUpperCase('de-DE');
+   const key=button(letter,'key',()=>{
+    if(round!==owner||owner.done||owner.used.has(ch))return;
+    owner.lastInput=ch;owner.used.add(ch);
+    const hit=letters.includes(ch);if(!hit)owner.errors++;
+    key.disabled=true;key.classList.add(hit?'correct':'incorrect');
+    key.setAttribute('aria-label',letter+(hit?' – richtig':' – falsch'));
+    refresh();
+    if(letters.every(c=>owner.used.has(c)))done(true,'Gefunden: '+display()+'!');
+    else if(owner.errors===7)done(false,'Leider nicht: '+display()+'.');
+   });
+  key.dataset.letter=ch;key.setAttribute('aria-label','Buchstabe '+letter);row.append(key);
+  }
  }
- area.append(status,tiles,keyboard);refresh();surrender(area)
+ area.append(tiles,keyboard);refresh();surrender(area)
 }
 function renderDictation(area){
  const owner=round;
