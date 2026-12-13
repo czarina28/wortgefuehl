@@ -135,3 +135,6 @@ button:focus-visible,select:focus-visible{outline-color:#80edd1}
  .topbar:after{display:none}
  .tiles{gap:1px}
 }
+
+.game-selector select{color-scheme:light;background-color:#fff9df}
+.game-selector option{background-color:#fff9df;color:#182e31}
